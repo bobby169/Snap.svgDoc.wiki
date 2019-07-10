@@ -2,6 +2,14 @@
 
 # Martix
 
+和css3的transform:matrix一样
+
+```html
+<div style="transform:matrix(a,b,c,d,e,f)"></div>
+
+<circle cx="20" cy="20" r="60" fill="#ff0000" transform="matrix(a,b,c,d,e,f)"></circle>
+```
+
 ```javascript
 function Matrix(a, b, c, d, e, f) {
     if (b == null && objectToString.call(a) == "[object SVGMatrix]") {

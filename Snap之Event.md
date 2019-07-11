@@ -339,11 +339,37 @@ elproto.undrag = function () {
 };
 ```
 
-示例：
+示例1：
 
 ```javascript
 let svg = Snap("#svg");
 let c1 = svg.paper.circle(50, 50, 40).drag();
+```
+
+示例2：
+
+```javascript
+let svg = Snap("#svg");
+let path = svg.paper.path('M30 75 Q240 30, 300 120').attr({stroke:'green','stroke-width': 10, fill:'none'})
+
+let origTransform
+
+// 参照了源码
+function onMove(dx, dy) {
+    this.attr({
+        transform: origTransform + (origTransform ? "T" : "t") + [dx, dy]
+    })
+    
+    // 做其它事情
+    console.info(dx, dy)
+}
+
+function onStart () {
+    origTransform = this.transform().local;
+}
+
+// 如果参数存在，则按照源码再重写onMove和onStart函数
+path1.drag(onMove, onStart)
 ```
 
 ## Element.hover(f_in, f_out, scope_in, scope_out)

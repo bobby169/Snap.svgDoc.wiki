@@ -1,5 +1,225 @@
 [TOC]
-# Snap
+# 全局重要函数
+
+## Snap
+- width (number|string) width of surface
+- height (number|string) height of surface
+
+或:
+
+- DOM (SVGElement) element to be wrapped into Snap structure
+
+或：
+
+- array (array) array of elements (will return set of elements)
+
+或：
+
+- query (string) CSS query selector
+
+>  Creates a drawing surface or wraps existing SVG element.
+
+```javascript
+function Snap(w, h) {
+    if (w) {
+        // 是一个dom元素
+        if (w.nodeType) {
+            return wrap(w);
+        }
+        if (is(w, "array") && Snap.set) {
+            return Snap.set.apply(Snap, w);
+        }
+        if (w instanceof Element) {
+            return w;
+        }
+        if (h == null) {
+            try {
+                // w为id或class
+                w = glob.doc.querySelector(String(w));
+                return wrap(w);
+            } catch (e) {
+                return null;
+            }
+        }
+    }
+    w = w == null ? "100%" : w;
+    h = h == null ? "100%" : h;
+    return new Paper(w, h);
+}
+```
+
+## Element(el)
+
+```javascript
+var idgen = 0,
+    idprefix = "S" + (+new Date).toString(36);
+    
+var ID = function (el) {
+    return (el && el.type ? el.type : E) + idprefix + (idgen++).toString(36);
+}
+
+function Element(el) {
+    if (el.snap in hub) {
+        return hub[el.snap];
+    }
+    var svg;
+    try {
+        svg = el.ownerSVGElement;
+    } catch(e) {}
+    /*\
+     * Element.node
+     [ property (object) ]
+     **
+     * Gives you a reference to the DOM object, so you can assign event handlers or just mess around.
+     > Usage
+     | // draw a circle at coordinate 10,10 with radius of 10
+     | var c = paper.circle(10, 10, 10);
+     | c.node.onclick = function () {
+     |     c.attr("fill", "red");
+     | };
+    \*/
+    
+    this.node = el;
+    
+    if (svg) {
+        this.paper = new Paper(svg);
+    }
+    /*\
+     * Element.type
+     [ property (string) ]
+     **
+     * SVG tag name of the given element.
+    \*/
+    this.type = el.tagName || el.nodeName;
+    
+    // 如果id不存在，自动生成
+    var id = this.id = ID(this);
+    
+    this.anims = {};
+    this._ = {
+        transform: []
+    };
+    el.snap = id;
+    hub[id] = this;
+    if (this.type == "g") {
+        this.add = add2group;
+    }
+    if (this.type in {g: 1, mask: 1, pattern: 1, symbol: 1}) {
+        for (var method in Paper.prototype) if (Paper.prototype[has](method)) {
+            this[method] = Paper.prototype[method];
+        }
+    }
+}
+```
+
+## Paper(w, h)
+
+```javascript
+function Paper(w, h) {
+    var res,
+        desc,
+        defs,
+        proto = Paper.prototype;
+    if (w && w.tagName && w.tagName.toLowerCase() == "svg") {
+        if (w.snap in hub) {
+            return hub[w.snap];
+        }
+        var doc = w.ownerDocument;
+        
+        res = new Element(w); // Paper返回的是一个element
+        
+        desc = w.getElementsByTagName("desc")[0];
+        defs = w.getElementsByTagName("defs")[0];
+        
+        // 如何desc标签不存在会自动创建
+        if (!desc) {
+            desc = $("desc");
+            desc.appendChild(doc.createTextNode("Created with Snap"));
+            res.node.appendChild(desc);
+        }
+        if (!defs) {
+            defs = $("defs");
+            res.node.appendChild(defs);
+        }
+        res.defs = defs;
+        for (var key in proto) if (proto[has](key)) {
+            res[key] = proto[key];
+        }
+        res.paper = res.root = res;
+    } else {
+        // svg不存在，则在document.body上创建一个宽为w，高为h的svg元素
+        res = make("svg", glob.doc.body);
+        $(res.node, {
+            height: h,
+            version: 1.1,
+            width: w,
+            xmlns: xmlns
+        });
+    }
+    return res;
+}
+```
+
+## Fragment(flag)
+
+```javascript
+function Fragment(frag) {
+    this.node = frag;
+}
+```
+
+# Snap静态方法
+
+## Snap.plugin (callback)
+
+> 吏上最简plugin写法
+
+```javascript
+Snap.plugin = function (f) {
+    f(Snap, Element, Paper, glob, Fragment);
+};
+```
+
+示例：
+
+
+```javascript
+Snap.plugin(function (Snap, Element, Paper, global, Fragment) {
+  Snap.newmethod = function () {};
+  Element.prototype.newmethod = function () {};
+  Paper.prototype.newmethod = function () {};
+});
+```
+
+## Snap.fragment
+
+>  Creates a DOM fragment from a given list of elements or strings
+
+```javascript
+Snap.fragment = function () {
+    var args = Array.prototype.slice.call(arguments, 0),
+        f = glob.doc.createDocumentFragment();
+    for (var i = 0, ii = args.length; i < ii; i++) {
+        var item = args[i];
+        if (item.node && item.node.nodeType) {
+            f.appendChild(item.node);
+        }
+        if (item.nodeType) {
+            f.appendChild(item);
+        }
+        if (typeof item == "string") {
+            f.appendChild(Snap.parse(item).node);
+        }
+    }
+    return new Fragment(f);
+};
+```
+
+> [Document.createDocumentFragment()](https://developer.mozilla.org/zh-CN/docs/Web/API/Document/createDocumentFragment) 创建一个新的空白的文档片段( DocumentFragment)
+
+DocumentFragments 是DOM节点。它们不是主DOM树的一部分。通常的用例是创建文档片段，将元素附加到文档片段，然后将文档片段附加到DOM树。在DOM树中，文档片段被其所有的子元素所代替。
+
+因为文档片段存在于内存中，并不在DOM树中，所以将子元素插入到文档片段时不会引起页面回流（对元素位置和几何上的计算）。因此，使用文档片段通常会带来更好的性能。
 
 ## Snap.ajax(url, [postData], callback, scope)
 
@@ -550,4 +770,69 @@ let str = Snap.format("M{x},{y}h{dim.width}v{dim.height}h{dim['negative width']}
 })
 
 console.info(str)
+```
+
+## Snap.SnapTo(values, value, tolerance)
+- values (array|number) given array of values or step of the grid
+- value (number) 要调整的值
+- tolerance (number) 触发snap的距离目标值的最大值，默认10
+
+> 贴紧网格
+
+```javascript
+let svg = new Snap('#svg')
+let gridSize = 50
+let orig = {
+    x: 0,
+    y: 0
+}
+
+let hPath = ''
+let vPath = ''
+for (let i = 1; i< 100; i++) {
+    hPath += `M0 ${i*gridSize} h1510 `
+    vPath += `M${i*gridSize} 0 v1510 `
+}
+
+svg.paper.path(hPath).attr({
+    stroke: "#00f",
+    strokeWidth: 1
+})
+
+svg.paper.path(vPath).attr({
+    stroke: "#0f0",
+    strokeWidth: 1
+})
+
+let rect = svg.paper.rect(150, 30, 100, 100)
+rect.attr({
+    fill: "red"
+})
+
+rect.drag(
+    //---move/drag---
+    function (dx, dy, x, y, e) {
+        this.attr({
+            x: orig.x + dx,
+            y: orig.y + dy
+        })
+    },
+    //---mousedown/start
+    function (x, y, e) {
+        orig.x = e.toElement.x.baseVal.value;
+        orig.y = e.toElement.y.baseVal.value;
+    },
+    //---mouseup/end: snap to grid---
+    function (e) {
+        orig.x = e.toElement.x.baseVal.value;
+        orig.y = e.toElement.y.baseVal.value;
+
+        let xSnap = Snap.snapTo(gridSize, orig.x, 30);
+        let ySnap = Snap.snapTo(gridSize, orig.y, 30);
+        this.attr({
+            x: xSnap,
+            y: ySnap
+        })
+    }
+)
 ```

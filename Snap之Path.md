@@ -182,9 +182,191 @@ inters.forEach((v) => {
     path2.drag(onMove, onStart, onEnd2)
 ```
 
+## Snap.path.isBBoxIntersect(bbox1, bbox2)
+- bbox1 (string) first bounding box
+- bbox2 (string) second bounding box
+
+> Returns `true` if two bounding boxes intersect
+
+```javascript
+let svg = new Snap('#svg')
+let origTransform
+
+let path1 = svg.path("M10 80 C 40 10, 65 10, 95 80 S 150 150, 180 80")
+    .attr({fill: 'none', stroke: 'blue', strokeWidth: 5})
+
+let path2 = svg.path("M80 150 L 240 110 L 265 90, L 200 90,Z")
+    .attr({fill: 'none', stroke: 'green', strokeWidth: 5})
+
+let bb1 = path1.getBBox()
+let bb2 = path2.getBBox()
+
+let rect1 = svg.paper.rect(bb1.x, bb1.y, bb1.width, bb1.height).attr({fill: 'none', stroke: 'blue', strokeWidth: 1, strokeDasharray: '8,8'})
+let rect2 = svg.paper.rect(bb2.x, bb2.y, bb2.width, bb2.height).attr({fill: 'none', stroke: 'green', strokeWidth: 1, strokeDasharray: '8,8'})
+
+let g1 = svg.paper.g(rect1, path1)
+let g2 = svg.paper.g(rect2, path2)
+
+
+function onMove(dx, dy, x, y) {
+    this.attr({
+        transform: origTransform + (origTransform ? "T" : "t") + [dx, dy]
+    })
+
+    let pathTransform = Snap.path.map(this.realPath, this.matrix).toString()
+
+
+    bb1 = Snap.path.getBBox(pathTransform)
+    bb2 = path2.getBBox()
+
+    let isBBInterset = Snap.path.isBBoxIntersect(bb1, bb2)
+    console.info(isBBInterset)
+}
+
+
+function onStart() {
+    origTransform = this.transform().local;
+}
+
+g1.drag(onMove, onStart)
+```
+
+## Snap.path.isPointInside(path, x, y)
+- x (number) x of the point
+- y (number) y of the point
+
+> Returns `true` if given point is inside a given closed path
+
+```javascript
+let svg = new Snap('#svg')
+let origTransform
+
+
+let path = svg.path("M 25,25 Q 150,190 200,190 T 375,25 Z")
+    .attr({fill: 'none', stroke: 'blue', strokeWidth: 2});
+
+function onMove(dx, dy, x, y) {
+    this.attr({
+        transform: origTransform + (origTransform ? "T" : "t") + [dx, dy]
+    })
+    
+    // 注意把body的margin,padding设为0
+    let pntInside = Snap.path.isPointInside(path.attr("d"), x, y)
+    console.info(pntInside)
+}
+
+function onStart () {
+    origTransform = this.transform().local;
+}
+svg.circle(200, 100, 4).attr({fill: 'red'}).drag(onMove, onStart)
+```
+
+## Snap.path.isPointInsideBBox(bbox, x, y)
+- bbox (string) bounding box
+- x (string) x coordinate of the point
+- y (string) y coordinate of the point
+
+> Returns `true` if given point is inside bounding box
+
+```javascript
+let svg = new Snap('#svg')
+let origTransform
+
+let path = svg.path("M 25,25 Q 150,190 200,190 T 375,25 Z")
+    .attr({fill: 'none', stroke: 'blue', strokeWidth: 2});
+let bb = path.getBBox()
+svg.paper.rect(bb.x,bb.y,bb.width, bb.height).attr({
+    fill: 'none',
+    'stroke': 'green',
+    strokeDasharray: '8,8'
+})
+
+function onMove(dx, dy, x, y) {
+    this.attr({
+        transform: origTransform + (origTransform ? "T" : "t") + [dx, dy]
+    })
+
+    let pntInsideBB = Snap.path.isPointInsideBBox(bb, x, y)
+    console.info(pntInsideBB)
+}
+
+
+function onStart() {
+    origTransform = this.transform().local;
+}
+
+svg.circle(200, 100, 4).attr({fill: 'red'}).drag(onMove, onStart)
+```
+
 http://svgdiscovery.com/Snap.svg/08-snap-path-methods.htm
 
 http://svgdiscovery.com/Snap.svg/Snap.svg-API/Snap.svg-API-Examples.htm
+
+## Snap.path.bezierBBox(…)
+
+- p1x 数值。曲线第1个点的x位置。
+- p1y 数值。曲线第1个点的y位置。
+- c1x 数值。曲线第1个锚的x位置。
+- c1y 数值。曲线第1个锚的y位置。
+- c2x 数值。曲线第2个锚的x位置。
+- c2y 数值。曲线第2个锚的y位置。
+- p2x 数值。曲线第2个点的x位置。
+- p2y 数值。曲线第2个点的y位置。
+
+或者
+- bez 数组。包含6个点的贝塞尔曲线数组。
+
+返回：
+
+```javascript
+{
+    x:数值。盒子左上点的x坐标。
+    y:数值。盒子左上点的y坐标。
+    x2:数值。盒子右下点的x坐标。
+    y2:数值。盒子右下点的y坐标。
+    width:数值。盒子的宽度。
+    height:数值。盒子的高度。
+}
+```
+
+> 返回一个给定的三次贝塞尔曲线的边界框
+
+```javascript
+let svg = new Snap('#svg')
+let path = svg.path("M10 80 C 40 10, 65 10, 95 80 S 150 150, 180 80").attr({
+    fill: 'none',
+    stroke: 'blue',
+    strokeWidth: 3
+});
+
+let pathStng = path.attr("d")
+let pathSegments = Snap.parsePathString(pathStng)
+/* pathSegments
+[
+    [M,10,80]
+    [C,40,10,65,10,95,80]
+    [S,150,150,180,80]
+]
+--------------------------
+[
+    [M,p1x,p1y]
+    [C,c1x,c1y,c2x,c2y,p2x,p2y]
+    [S,150,150,180,80]
+]
+*/
+let p1x = pathSegments[0][1]
+let p1y = pathSegments[0][2]
+let c1x = pathSegments[1][1]
+let c1y = pathSegments[1][2]
+let c2x = pathSegments[1][3]
+let c2y = pathSegments[1][4]
+let p2x = pathSegments[1][5]
+let p2y = pathSegments[1][6]
+let bb = Snap.path.bezierBBox(p1x, p1y, c1x, c1y, c2x, c2y, p2x, p2y)
+
+let rect = svg.rect(bb.x, bb.y, bb.w, bb.h)
+    .attr({fill: 'none', stroke: "black", strokeWidth: 1})
+```
 
 ## Snap.path.findDotsAtSegment(p1x, p1y, c1x, c1y, c2x, c2y, p2x, p2y, t)
 

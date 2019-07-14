@@ -1,3 +1,4 @@
+[TOC]
 
 ## Snap.path.getBBox(path)
 
@@ -34,7 +35,63 @@ Snap.animate(0, total, function (val) {
 }, 1000, mina.bounce)
 ```
 
-## 如何把标准的circle转成path?
+## Snap.path.getSubpath(path, from, to)
+
+> Returns the subpath of a given path between given start and end lengths
+
+```javascript
+let svg = new Snap('#svg')
+
+let path = svg.path("M 25,40 Q 150,150 200,150 T 375,40 Z")
+    .attr({fill: 'none', stroke: "blue", strokeWidth: 2})
+
+let pathStng = path.attr("d")
+let subPathStg = Snap.path.getSubpath(pathStng, 100, 350)
+console.info(subPathStg)
+let subPath = svg.path(subPathStg)
+    .attr({id: 'subPath', fill: 'none', stroke: "red", strokeWidth: 3})
+```
+
+## Snap.path.getTotalLength(path)
+
+> Returns the length of the path in pixels (only works for `path` elements)
+
+```javascript
+let svg = new Snap('#svg')
+
+let path = svg.path("M 25,40 Q 150,150 200,150 T 375,40 Z")
+    .attr({fill: 'none', stroke: "blue", strokeWidth: 2})
+
+let pathStng = path.attr("d")
+let totalLen = Snap.path.getTotalLength(pathStng)
+console.info(totalLen)
+```
+
+## Snap.path.map(path, matrix)
+
+- path (string) path string
+- matrix (object) see @Matrix
+
+> Transform the path string with the given matrix
+
+path通过变换后，其MoveTo等属性相对来说变化了，但其realPath不会变化，通过map函数，返回经matrix后变化后的新path
+
+```javascript
+let svg = new Snap('#svg')
+
+let path = svg.path("M 25,25 Q 150,190 200,190 T 375,25 Z")
+    .attr({fill: 'none', stroke: 'blue', strokeWidth: 2})
+
+let pathString = path.attr("d")
+
+let myMatrix = Snap.matrix()
+myMatrix.scale(.8, .5)
+myMatrix.rotate(20)
+myMatrix.translate(100, 50)
+
+let d = Snap.path.map(pathString, myMatrix)
+path.attr("d", d)
+```
 
 ## Snap.path.intersection(path1, path2)
 
@@ -54,7 +111,7 @@ inters.forEach((v) => {
 })
 ```
 
-#### 如何实现拖动两条曲线，来动态获得相交点？
+拖动两条曲线，动态获得相交点(还不完善)
 
 ```javascript
     let svg = Snap("#svg");
@@ -228,4 +285,57 @@ svg.circle(dots.x, dots.y, 4).attr({fill: 'aqua'})
 
 dots = Snap.path.findDotsAtSegment(p1x, p1y, c1x, c1y, c2x, c2y, p2x, p2y, 1)
 svg.circle(dots.x, dots.y, 4).attr({fill: 'white'})
+
+Snap.animate(0, 1, function (val) {
+    dots = Snap.path.findDotsAtSegment(p1x, p1y, c1x, c1y, c2x, c2y, p2x, p2y,val)
+    anCircle.attr({
+        cx: dots.x,
+        cy: dots.y
+    })
+}, 1000)
+```
+
+## Snap.path.toAbsolute(path) 小写转大写
+
+> Converts path coordinates into absolute values
+
+```javascript
+let svg = new Snap('#svg')
+let dRel = "M25,140c60,-70,110,-70,170,0s110,70,170,0"
+let relPath = svg.path(dRel).attr({strokeWidth: 3, stroke: 'black', strokeDasharray: "8,8", fill: 'none'})
+
+let dAbs = Snap.path.toAbsolute(dRel)
+console.info(dAbs.toString()) // 大写
+let absPath = svg.path(dAbs).attr({strokeWidth: 2, stroke: 'red', fill: 'none'})
+```
+
+## Snap.path.toRelative(path) 大写转小写
+
+> Converts path coordinates into relative values
+
+```javascript
+let svg = new Snap('#svg')
+
+let dAbs = 'M25,140 C 85,70 135,70 195,140 S 305,210 365,140'
+let absPath = svg.path(dAbs).attr({strokeWidth: 3, stroke: 'black', strokeDasharray: "8,8", fill: 'none'})
+
+let dRel = Snap.path.toRelative(dAbs)
+console.info(dRel.toString()) // 小写
+let relPath = svg.path(dRel).attr({strokeWidth: 2, stroke: 'red', fill: 'none'})
+```
+
+## Snap.path.toCubic(pathString)
+
+> 转换一个路径为一个全部路径段采用三次贝塞尔曲线表示的新路径
+
+```javascript
+let svg = new Snap('#svg')
+
+let path = svg.path("M 25,25 Q 150,190 200,190 T 375,25 Z")
+    .attr({fill: 'none', stroke: 'blue', strokeWidth: 4, strokeDasharray: '8,8'})
+
+let pathString = path.attr("d")
+let pathStringCubic = Snap.path.toCubic(pathString)
+console.info(pathStringCubic.toString())
+let cubicPath = svg.path(pathStringCubic).attr({strokeWidth: 2, stroke: 'red', fill: 'none'})
 ```

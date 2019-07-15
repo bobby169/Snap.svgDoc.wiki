@@ -1,5 +1,7 @@
 [TOC]
 
+# svg 动画
+
 ## 动画基础
 
 ### 示例：收缩矩形
@@ -156,6 +158,119 @@ http://oreillymedia.github.io/svg-essentials-examples/ch12/repeated_action.html
 </svg>
 ```
 
+## 对复杂的属性应用动画
+
+### 示例：颜色动画
+
+http://oreillymedia.github.io/svg-essentials-examples/ch12/animate_color.html
+
+```html
+<svg width="150" height="100">
+    <circle cx="60" cy="60" r="30"
+      style="fill: #ff9; stroke: gray; stroke-width: 10;">
+      <animate attributeName="fill"
+        begin="2s" dur="4s" from="#ff9" to="red" fill="freeze"/>
+      <animate attributeName="stroke"
+        begin="2s" dur="4s" from="gray" to="blue" fill="freeze"/>
+    </circle>
+</svg>
+```
+
+### 示例：路径和多边形动画
+
+http://oreillymedia.github.io/svg-essentials-examples/ch12/animate_path_poly.html
+
+```html
+<svg width="250" height="250"
+  xmlns="http://www.w3.org/2000/svg">
+  <polygon points="30 30 70 30 90 70 10 70"
+    style="fill:#fcc; stroke:black">
+    <animate id="animation"
+      attributeName="points"
+      attributeType="XML"
+      to="50 30 70 50 50 90 30 50"
+      begin="0s" dur="5s" fill="freeze" />
+  </polygon>
+
+  <path d="M15 50 Q 40 15, 50 50, 65 32, 100 40"
+    style="fill:none; stroke: black" transform="translate(0,50)">
+    <animate attributeName="d"
+      attributeType="XML"
+      to="M50 15 Q 15 40, 50 50, 32 65, 40 100"
+      begin="0s" dur="5s" fill="freeze"/>
+  </path>
+</svg>
+```
+
+我们可以为路径数据或者多边形的点应用动画，只要我们维持点的数量和路径片段的类型即可
+
+## 指定多个值
+
+### 示例：使用特定的值动画绘制颜色
+
+目前为止呈现的所有动画元素都提供了一个起始(from 或默认)值和结束(to)值，然后让计算机计算如何从起始值到结束值。我们还可以给动画提供一个特定的中间值，从而允 许用一个独立的 `<animate>` 元素定义复杂的变化序列。我们可以提供一个用分号分隔的、动画在持续时间内使用的值列表
+
+http://oreillymedia.github.io/svg-essentials-examples/ch12/animating_values.html
+
+```html
+<svg width="100" height="100"
+  xmlns="http://www.w3.org/2000/svg">
+  <circle cx="50" cy="50" r="30"
+    style="fill: #ff9; stroke:black;">
+    <animate attributeName="fill"
+      begin="2s" dur="4s" values="#ff9;#99f;#f99;#9f9"
+      fill="freeze"/>
+  </circle>
+</svg>
+```
+
+## `<set>`元素
+
+所有这些动画归根结底都是修改值。有时候，特别是对于非数字属性或者不能过渡的属性，我们可能想要在动画序列的某个点上改变某个值。
+比如，我们可能想要一个初始不可见的文本项，使它在某个时间变得可见;这里并不需要 `from` 和 `to`。因此，SVG 引入了方便速记的 `<set>` 元素，它只需要一个 `to` 属性以及适当的时间信息。
+
+### 示例：`<set>`元素
+
+http://oreillymedia.github.io/svg-essentials-examples/ch12/animation_set.html
+
+```html
+<svg width="150" height="100">
+    <circle cx="60" cy="60" r="30" style="fill: #ff9; stroke: gray;">
+      <animate id="c1" attributeName="r" attributeType="XML"
+        begin="0s" dur="4s" from="30" to="0" fill="freeze"/>
+    </circle>
+    
+    <text text-anchor="middle" x="60" y="60" style="visibility: hidden;">
+      <set attributeName="visibility" attributeType="CSS"
+        to="visible" begin="4.5s" dur="1s" fill="freeze"/>
+      All gone!
+    </text>
+</svg>
+```
+
+## `<animateTransform>`元素
+
+`<animate>` 元素并不适用于旋转、平移、缩放或倾斜变换，因为它们都“被包裹”在 `transform` 属性内。`<animateTransform>` 元素就是用来解决这个问题的。我们可以设置 它的 `attributeName` 为 `transform`。然后用 `type` 属性的值指定变换的哪个值应该变化
+(`translate`、`scale`、`rotate`、`skewX` 或者 `skewY` 之一)。`from` 和 `to` 的值指定为适当的要动画绘制的变换。撰写本文时，大多数实现当前都只支持在 `XML transform` 属性上使用 `<animateTransform>` 而不支持 CSS3 变换。
+
+### 示例：`<animateTransform>`
+
+http://oreillymedia.github.io/svg-essentials-examples/ch12/animate_transform.html
+
+```html
+<svg width="200" height="100">
+  <g transform="translate(100,60)">
+  <rect x="-10" y="-10" width="20" height="20"
+    style="fill: #ff9; stroke: black;">
+    <animateTransform attributeType="XML"
+      attributeName="transform" type="scale"
+      from="1" to="4 2"
+      begin="0s" dur="4s" fill="freeze"/>
+  </rect>
+  </g>
+</svg>
+```
+
 ## `<animateMotion>`元素
 
 如果想要对直线运动使用 `<animateMotion>`，简单地设置 `from` 和 `to` 属性，然后给每个属 性分配一对 (x, y) 坐标即可。这个坐标用于指定要移动形状的坐标系统中 (0,0) 点的位置， 类似于translate(x, y)的工作原理。
@@ -221,7 +336,7 @@ http://oreillymedia.github.io/svg-essentials-examples/ch12/animate_motion_rotate
 当我们不使用 `rotate` 属性时，其默认值为 0，此时对象就像一个沿着路径浮动
 的热气球。如果设置 `rotate` 为 `auto`，对象就像坐过山车一样，沿着路行向上或向下倾斜。 我们也可以设置 `roate` 为一个数值，这会使对象在动画中旋转。因此，如果希望无论路径是什么方向，对象都旋转 45 度，就使用 rotate="45"
 
-### 示例：使用<mpath>定义沿着复杂路径运动的动画
+### 示例：使用`<mpath>`定义沿着复杂路径运动的动画
 
 ```html
 <svg width="250" height="250">
@@ -233,3 +348,223 @@ http://oreillymedia.github.io/svg-essentials-examples/ch12/animate_motion_rotate
   </path>
 </svg>
 ```
+
+## 使用CSS处理SVG动画
+http://oreillymedia.github.io/svg-essentials-examples/ch12/svg_css_anim2.html
+
+```html
+<svg width="200" height="200" viewBox="0 0 200 200"> 
+  <defs>
+    <g id="starDef">
+      <path d="M 38.042 -12.361 9.405 -12.944 -0.000 -40.000
+             -9.405 -12.944 -38.042 -12.361 -15.217 4.944
+-23.511 32.361 0.000 16.000 23.511 32.361 15.217 4.944 Z"/>
+    </g>
+  </defs>
+  <use id="star" class="starStyle" xlink:href="#starDef"
+       transform="translate(100, 100)"
+       style="fill: #008000; stroke: #008000"/> 
+</svg>
+```
+
+```css
+.starStyle {
+  animation-name: starAnim;
+  animation-duration: 2s;
+  animation-iteration-count: 4;
+  animation-direction: alternate;
+  animation-timing-function: ease;
+  animation-play-state: running;
+}
+
+@keyframes starAnim  {
+  0% {
+    fill-opacity: 1.0;
+    stroke-width: 0;
+  }
+
+  20% {
+    transform: translate(100px, 50px)
+  }
+
+  50% {
+    transform: translate(100px, 50px) rotate(180deg)
+  }
+
+  80% {
+    transform: translate(100px, 50px) rotate(360deg)
+  }
+
+  100% {
+    fill-opacity: 0.0;
+    stroke-width: 6;
+  }
+}
+```
+
+### 描边动画
+
+```html
+<style>
+    .fill{
+        fill: blue;
+        fill-opacity: 0.5;
+    }
+    .an {
+        stroke-width:3;
+        stroke:red;
+        stroke-linecap: round;
+        animation: lineMove 3s ease-out infinite;
+    }
+
+    @keyframes lineMove {
+        0% {
+            stroke-dasharray: 0, 740;
+        }
+        100% {
+            stroke-dasharray: 740, 740;
+            opacity: 1;
+        }
+    }
+</style>
+
+<svg width="580" height="400" xmlns="http://www.w3.org/2000/svg">
+    <path class="an fill" id="svg_1" d="m63.5,128.4375c56,-58 98,18.125 115.5,17.5625c17.5,-0.5625 41.5,-74.5625 103.5,-27.5625c62,47 -86,194 -104,194c-18,0 -171,-126 -115,-184z" stroke-width="1.5" stroke="#000" fill="#fff"/>
+</svg>
+
+<script>
+    let obj = document.querySelector("#svg_1");
+    let length = obj.getTotalLength();
+
+    console.log(length); // 740
+</script>
+```
+
+### 仪表盘形进度条
+```html
+<svg width="100" height="100" viewBox="0 0 100 100">
+  <path d="
+        M 50 50
+        m 0 47
+        a 47 47 0 1 1 0 -94
+        a 47 47 0 1 1 0 94
+        " stroke="#e5e9f2" stroke-width="4.8" fill="none" class="el-progress-circle__track" style="stroke-dasharray: 221.482px, 295.31px; stroke-dashoffset: -36.9137px;"></path>
+  <path d="
+        M 50 50
+        m 0 47
+        a 47 47 0 1 1 0 -94
+        a 47 47 0 1 1 0 94
+        " stroke="#e6a23c" fill="none" stroke-linecap="round" stroke-width="4.8" id="svg_1"
+        class="el-progress-circle__path"
+        style="stroke-dasharray: 0px, 295.31px; stroke-dashoffset: -36.9137px; transition: stroke-dasharray 0.6s ease 0s, stroke 0.6s ease 0s;"></path>
+</svg>
+<button id="add">增加</button>
+<script>
+    let obj = document.querySelector("#svg_1")
+    let length = obj.getTotalLength()
+    length = 221.482
+    let current = 0
+
+    let add = document.getElementById('add')
+    add.addEventListener('click', function () {
+        current += 10
+        let value = current * length * 0.01
+        if(value > length) value = length
+        obj.style.strokeDasharray = `${value}px ${length}px`
+    })
+</script>
+```
+
+# Snap动画
+
+Snap 的做动画主要有两种方式：
+
+- 使用 `Element` 里的 `animate` 方法，`Element.animate(attrs, duration, [easing], [callback])`
+- 使用 Snap 的静态方法，`Snap.animate(from, to, setter, duration, [easing], [callback])`
+
+```javascript
+// 动画样例1
+var svg = Snap('#svg');
+svg.select('circle').animate({r: 100}, 1000, mina.easeout(), function() {
+    console.log('animation end');
+});
+
+// 动画样例2
+var svg = Snap('#svg');
+var circle = svg.select('circle');
+var rect = svg.select('rect');
+Snap.animate(0, 100, function(val) {
+    circle.attr({r: val});
+    rect.attr({x: val});
+}, 1000, mina.easeout(), function() {
+    console.log('animation end');
+});
+```
+
+## 动画的属性
+
+- 简单数值类，如坐标、宽高、opacity、大部分 Paper API 可配置的属性值，甚至滤镜相关的属性。如{x:100} -> {x:200}, {width:0} -> {width:100}
+- path 相关动画，如d属性（变形动画）、描边动画、路径跟随动画
+- matrix 类，放大缩小、位移、旋转等，和 CSS 的 transform 类似
+- 颜色类，颜色变换动画，如 fill、stroke 属性，如{fill:’#f00’} -> {fill:’#f0f’}
+
+```javascript
+// 动画样例，颜色变化动画
+var svg = Snap('#svg');
+var circle = svg.paper.circle({cx: 100, cy: 100, r: 50, fill: '#f00'});
+circle.animate({fill: '#00f'}, 1000, mina.easeout(), function() {
+    console.log('animation end');
+});
+```
+
+## path 变形动画
+
+path 的`d`属性在 Snap 的解析规则里可以通过一系列的数学运算，动画中通过插值，达到最终态的d值，不过中间的插值计算我们无法干预。
+
+http://jdc.jd.com/demo/snapsvg/index.html#demo3
+
+http://jdc.jd.com/demo/snapsvg/index.html#demo3-1
+
+```javascript
+// 开始态
+var path = svg.paper.path({d: 'M0.500,65.500 C18.680,33.758 45.141,-6.797 72.500,2.500 C99.859,11.797 72.148,59.027 79.500,98.500 C86.852,137.973 117.668,128.914 138.500,59.500 C159.332,-9.914 246.500,59.500 246.500,59.500 C273.181,117.750 137.350,184.417 225.500,173.500 C351.137,157.940 155.369,160.617 162.500,86.500 C165.180,58.645 237.169,-2.418 283.500,2.500 C357.654,10.371 363.758,80.355 364.500,109.500',stroke:'#f00', fill: 'rgba(0,0,0,0)'});
+setTimeout(function() {
+    // 终止态：曲线变直
+    // path.animate({d: 'M1,100 L350,100'}, 1000, mina.easeout(), function() {
+    //     console.log('animation end');
+    // });
+    // 终止态：心形
+    path.animate({d: 'M114.500,58.500 C106.230,58.751 23.907,-37.262 5.500,21.500 C-26.759,124.483 111.761,221.360 119.500,219.500 C154.464,211.096 201.234,149.580 220.500,104.500 C250.260,34.864 220.892,7.159 194.500,1.500 C160.455,-5.800 122.344,58.262 114.500,58.500 Z'}, 1000, mina.easeout(), function() {
+        console.log('animation end');
+    });
+}, 1000);
+```
+
+## path 描边（dash）动画
+
+## path 路径跟随动画
+
+http://jdc.jd.com/demo/snapsvg/index.html#demo5
+
+```javascript
+var length = Snap.path.getTotalLength(path); // 获取path的长度
+Snap.animate(0, length, function(val) {
+    var point = Snap.path.getPointAtLength(path, val); // 根据path长度变化获取坐标
+    var m = new Snap.Matrix();
+    m.translate(point.x, point.y);
+    m.rotate(point.alpha - 90); // 使飞机总是朝着曲线方向。point.alpha：点的切线和水平线形成的夹角
+    plane.transform(m);
+}, 30000, mina.easeout(), function() {
+    console.log('animation end');
+});
+```
+
+## matrix动画
+
+Snap 的 matrix 动画包含各位熟悉的 translate/scale/rotate/skew 动画，原理和 CSS 的 transform 也几乎一致。
+
+## 参考
+
+- https://aotu.io/notes/2017/01/22/snapsvg/index.html
+- https://aotu.io/notes/2016/11/22/SVG_Web_Animation/
+- [svg在线画图](https://editor.method.ac/)

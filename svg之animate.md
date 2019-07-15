@@ -156,7 +156,7 @@ http://oreillymedia.github.io/svg-essentials-examples/ch12/repeated_action.html
 </svg>
 ```
 
-## <animateMotion>元素
+## `<animateMotion>`元素
 
 如果想要对直线运动使用 `<animateMotion>`，简单地设置 `from` 和 `to` 属性，然后给每个属 性分配一对 (x, y) 坐标即可。这个坐标用于指定要移动形状的坐标系统中 (0,0) 点的位置， 类似于translate(x, y)的工作原理。
 

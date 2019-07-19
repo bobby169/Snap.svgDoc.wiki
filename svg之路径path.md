@@ -233,6 +233,53 @@ T t | x y | 绘制一条从当前点到 (x, y) 的二次贝塞尔曲线。控制
 C c | x1 y1 x2 y2 x y | 绘制一条从当前点到 (x, y) 的三次贝塞尔曲线，(x1, y1) 为曲线的开始控制点，(x2, y2) 为曲线的终点控制点
 S s | x2 y2 x y | 绘制一条从当前点到 (x, y) 的三次贝塞尔曲线，使用 (x2, y2) 作为新端点的 控制点。第一个控制点是前一个 C 命令的终点控制点的中心对称点。如果 前一个曲线不存在，当前点会被用作第一个控制点
  
+## `<marker>`元素 
+
+思考下面的路径，其中用了两条线和一个椭圆弧绘制如下所示的圆角:
+
+```html
+<path d="M 10 20 100 20 A 20 30 0 0 1 120 50 L 120 110" style="fill: none; stroke: black;"/>
+```
+
+假设想要通过在开始位置放一个圆，在结束位置放一个实心三角形，以及在其他顶点放一些箭头来标记路径的方向。要实现这一效果，需要构建三个 `<marker>` 元素，然后让 `<path>` 元素引用它们。
+
+```html
+ <defs>
+     <marker id="mCircle" markerWidth="10" markerHeight="10" refX="5" refY="5">
+       <circle cx="5" cy="5" r="4" style="fill: none; stroke: black;"/>
+     </marker>
+    
+     <marker id="mArrow" markerWidth="6" markerHeight="10" refX="0" refY="4" orient="auto">
+       <path d="M 0 0 4 4 0 8" style="fill: none; stroke: black;"/>
+     </marker>
+    
+     <marker id="mTriangle" markerWidth="5" markerHeight="10" refX="5" refY="5" orient="auto">
+       <path d="M 0 0 5 5 0 10 Z" style="fill: black;"/>
+     </marker>
+</defs>
+
+<path d="M 10 20 100 20 A 20 30 0 0 1 120 50 L 120 110" style="marker-start: url(#mCircle);
+marker-mid: url(#mArrow); marker-end: url(#mTriangle); fill: none; stroke: black;"/>
+```
+
+marker-mid 会附加给除路径 起点和终点以外的每个顶点。 
+
+另一个有用的属性是 `markerUnits`。如果设置为 `strokeWidth`，那么标记的坐标系统会被设定为单位等于笔画宽度。标记会与笔画宽度成正比，这是它的默认行为，通常也是我们想要的。如果设置这个属性为 `userSpaceOnUse`，标记的坐标系统会被假定为和引用该标记的 对象的坐标系统一样。不管笔画宽度为多少，标记都会保持相同的尺寸。
+
+## 标记记录
+
+如果想要路径的起点、中间和终点都使用相同的标记，无需指定所有的 `marker-start`、 `marker-mid` 和 `marker-end` 属性。只需使用 `marker` 属性引用想要的标记即可。
+
+```html
+<defs>
+    <marker id="mCircle" markerWidth="10" markerHeight="10" refX="5" refY="5">
+        <circle cx="5" cy="5" r="4" style="fill: none; stroke: black;"/>
+    </marker>
+</defs>
+<path d="M 10 20 100 20 A 20 30 0 0 1 120 50 L 120 110"
+style="marker: url(#mCircle); fill: none; stroke: black;"/>
+```
+ 
 ## 参考
 
 - [张鑫旭--深度掌握SVG路径path的贝塞尔曲线指令](https://www.zhangxinxu.com/wordpress/2014/06/deep-understand-svg-path-bezier-curves-command/)

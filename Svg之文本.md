@@ -12,6 +12,7 @@ M 10 110 100 110" style="stroke: gray;"/>
   <text x="20" y="30">Simplest Text</text>
   <text x="20" y="70" style="stroke: black;">Outlined/filled</text>
   <text x="20" y="110" style="stroke: black; stroke-width: 0.5;fill: none;">Outlined only</text>
+  <text x="20" y="140" style="stroke: black; stroke-width: 4;fill: red; paint-order: stroke">Text Outlined</text>
 </svg>
 ```
 

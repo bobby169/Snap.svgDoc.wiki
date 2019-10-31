@@ -329,6 +329,91 @@ SVG 的 CSS 属性与网页元素有所不同。
 ```
 上面代码中，`<animateTransform>`的效果为旋转（`rotate`），这时`from`和`to`属性值有三个数字，第一个数字是角度值，第二个值和第三个值是旋转中心的坐标。from="0 200 200"表示开始时，角度为0，围绕(200, 200)开始旋转；to="360 400 400"表示结束时，角度为360，围绕(400, 400)旋转。
 
+### defs & use
+
+```html
+<defs>
+  <rect id="rect1" width="100" height="50" x="10" y="10" fill="#c00"/>
+</defs>
+<use xlink:href="#rect1"/>
+<use xlink:href="#rect1" x="110"/>
+```
+
+### 渐变
+
+```html
+<defs>
+   <linearGradient id="a1">
+     <stop offset="5%" stop-color="#F00" />
+     <stop offset="95%" stop-color="#ff0" />
+   </linearGradient>
+</defs>
+<rect x="50" y="250" width="100" height="100" stroke="#000" stroke-width="5" fill="url(#a1)"></rect>
+<circle cx="220" cy="300" r="50" stroke="#000" stroke-width="5" fill="url(#a1)"></circle>
+<rect x="290" y="250" width="100" height="100" stroke="url(#a1)" stroke-width="5" fill="none"></rect>
+```
+
+### 路径
+
+```html
+<defs>
+  <path id="a1" d="M0 50 C150 150 100 -50 300 50" stroke="#000" fill="none"/>
+</defs>
+<text>
+   <textPath xlink:href="#a1">这是随路径跑的文字，很酷吧
+  </textPath>
+</text>
+```
+
+### 裁切
+```html
+<defs>  
+  <clipPath id="a1">
+  <rect x="0" y="0" width="200" height="100" />
+</clipPath>
+</defs>
+<circle cx="100" cy="100" r="100" clip-path="url(#a1)" fill="#000" />
+```
+
+### 遮罩
+
+```html
+<defs>
+  <mask id="mask1"> 
+    <rect  x="50" y="50" width="100" height="100" fill="#ccc"/>
+    <rect  x="150" y="150" width="50" height="50" fill="#fff"/>
+  </mask> 
+</defs>
+  <rect id="box1" x="50" y="50" width="150" height="150" fill="#0f0"/>
+  <rect id="box2" x="50" y="50" width="150" height="150" fill="#f00" mask="url(#mask1)"/>
+```
+
+### 标志marke
+```html
+<defs>
+  <marker id="r" viewBox="-10 -10 70 70" refX="25" refY="25" markerWidth="15" markerHeight="15" orient="auto" >
+      <circle fill="#fff" stroke="#000" stroke-width="10" cx="25" cy="25" r="25"/>
+  </marker>
+    <marker id="g" viewBox="0 0 50 50" refX="25" refY="25" markerWidth="10" markerHeight="10" orient="45" >
+      <rect fill="#0a0" width="50" height="50"/>
+  </marker>
+  <marker id="b" viewBox="-10 -10 70 70" refX="25" refY="25" markerWidth="15" markerHeight="15" orient="auto" >
+      <circle fill="#f99" stroke="#f00" stroke-width="10" cx="25" cy="25" r="25"/>
+  </marker>
+</defs>
+<polyline points="20,100 50,100 80,20 110,80 140,30 170,100 200,100" fill="none" stroke="black" stroke-width="1" marker-end="url(#b)" marker-start="url(#r)" marker-mid="url(#g)"></polyline>
+```
+
+### 滤镜
+```html
+<defs>
+<filter width="200" height="200" x="0" y="0" id="blur" filterUnits="userSpaceOnUse">
+  <feGaussianBlur stdDeviation="5" />
+</filter>
+</defs>
+<rect x="30" y="30" width="70" height="70" fill="#a00" filter=url("#blur") />
+```
+
 ## 三、JavaScript 操作
 
 ### 3.1 DOM 操作
@@ -440,3 +525,5 @@ img.onload = function () {
 - [Snap.svg-SVG实战学习必修课-实例与文档讲解](https://www.zhangxinxu.com/wordpress/2014/01/snap-svg-study-demo-docs/)
 - [使用 Snap.svg 制作动画](https://aotu.io/notes/2017/01/22/snapsvg/index.html)
 - [w3c-svg入门](https://www.w3.org/Graphics/SVG/IG/resources/svgprimer.html)
+- [H5 SVG 使用方式总结](https://www.jianshu.com/p/7f0104351bbc)
+- [SVG Sprite 使用简介](https://juejin.im/post/59d3000d5188257a125d9af3)

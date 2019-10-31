@@ -568,3 +568,4 @@ Snap 的 matrix 动画包含各位熟悉的 translate/scale/rotate/skew 动画�
 - https://aotu.io/notes/2017/01/22/snapsvg/index.html
 - https://aotu.io/notes/2016/11/22/SVG_Web_Animation/
 - [svg在线画图](https://editor.method.ac/)
+- [Web Animations](https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API)

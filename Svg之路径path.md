@@ -283,4 +283,5 @@ style="marker: url(#mCircle); fill: none; stroke: black;"/>
 ## 参考
 
 - [张鑫旭--深度掌握SVG路径path的贝塞尔曲线指令](https://www.zhangxinxu.com/wordpress/2014/06/deep-understand-svg-path-bezier-curves-command/)
+- [必须要理解掌握的贝塞尔曲线（原创）](https://www.jianshu.com/p/0c9b4b681724)
 - [SVG精髓第2版]
